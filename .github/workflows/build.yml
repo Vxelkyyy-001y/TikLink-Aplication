@@ -1,0 +1,84 @@
+name: Build TikLink Controller
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build Android Admin and Client APKs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APKs
+        run: gradle --no-daemon :admin-android:assembleDebug :client-android:assembleDebug
+
+      - name: Prepare APK artifacts
+        shell: bash
+        run: |
+          mkdir -p dist
+          ADMIN_APK="$(find admin-android/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          CLIENT_APK="$(find client-android/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          test -n "$ADMIN_APK"
+          test -n "$CLIENT_APK"
+          cp "$ADMIN_APK" dist/TikLink-Admin-Android.apk
+          cp "$CLIENT_APK" dist/TikLink-Client-Android.apk
+
+      - name: Upload Android APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: TikLink-Android-APKs
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-admin:
+    name: Build Windows Admin EXE
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python -m pip install -r windows-admin/requirements.txt
+
+      - name: Build EXE and config
+        shell: pwsh
+        run: |
+          pyinstaller --clean --noconfirm --onefile --windowed --name TikLink-Admin windows-admin/main.py
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item windows-admin/config.ini.example dist/config.ini
+
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: TikLink-Windows-Admin
+          path: |
+            dist/TikLink-Admin.exe
+            dist/config.ini
+          if-no-files-found: error
+          retention-days: 14
