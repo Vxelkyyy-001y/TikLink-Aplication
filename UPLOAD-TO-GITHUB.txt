@@ -1,0 +1,12 @@
+TikLink Controller 1.5.1
+
+1. Ekstrak ZIP ini.
+2. Upload seluruh ISI folder ke root repository GitHub, termasuk folder tersembunyi .github.
+3. Timpa file lama bila diminta. Jangan mengunggah folder induk sebagai subfolder tambahan.
+4. Firebase Console > Realtime Database > Rules: publish isi firebase/database.rules.json.
+5. Pastikan admin UID memiliki /admins/{UID} = true.
+6. Pastikan Admin Android, Client Android, dan Windows Admin memakai apiKey/databaseUrl dari Firebase project yang sama.
+7. Jalankan GitHub Actions workflow Build TikLink Controller.
+8. Unduh TikLink-Android-APKs dan TikLink-Windows-Admin setelah kedua job sukses.
+
+Uji dulu satu Client: aktifkan Floating Window dan Accessibility, geser titik ke posisi yang dimaksud, kunci posisi, lalu kirim satu perintah dari Admin.

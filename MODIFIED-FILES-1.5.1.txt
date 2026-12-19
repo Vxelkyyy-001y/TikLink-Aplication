@@ -1,0 +1,25 @@
+TikLink Controller 1.5.1 — file utama yang diperbarui
+
+ANDROID CLIENT
+- client-android/build.gradle
+- client-android/src/main/java/com/tiklink/client/MainActivity.java
+- client-android/src/main/java/com/tiklink/client/CommandPollingService.java
+- client-android/src/main/java/com/tiklink/client/FloatingClickAccessibilityService.java
+
+ANDROID ADMIN
+- admin-android/build.gradle
+- admin-android/src/main/java/com/tiklink/admin/MainActivity.java
+
+FIREBASE
+- firebase/database.rules.json
+
+DOKUMENTASI
+- README.md
+- CHANGELOG-1.5.1.md
+- UPLOAD-TO-GITHUB.txt
+
+WORKFLOW
+- .github/workflows/build.yml disertakan di paket dan tidak berubah dari 1.5.0.
+
+Windows Admin
+- windows-admin/main.py masih memuat dukungan OFFLINEKAN DIPILIH dari 1.5.0.

@@ -1,0 +1,50 @@
+{
+  "rules": {
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "clients": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)"
+      }
+    },
+    "commands": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        "$commandId": {
+          ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (auth.uid === $uid && data.exists() && newData.child('url').val() === data.child('url').val() && newData.child('text').val() === data.child('text').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('batchId').val() === data.child('batchId').val() && data.child('status').val() === 'PENDING' && newData.child('status').val() === 'OPENED'))",
+          ".validate": "newData.hasChildren(['url', 'text', 'status', 'createdAt', 'batchId', 'commandId']) && newData.child('url').isString() && newData.child('text').isString() && newData.child('status').isString() && (newData.child('status').val() === 'PENDING' || newData.child('status').val() === 'OPENED' || newData.child('status').val() === 'DONE' || newData.child('status').val() === 'FAILED' || newData.child('status').val() === 'EXCLUDED') && newData.child('createdAt').isNumber() && newData.child('batchId').isString() && newData.child('commandId').isString()"
+        }
+      }
+    },
+    "oneTapReports": {
+      "$batchId": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['status', 'updatedAt', 'commandId']) && newData.child('status').isString() && (newData.child('status').val() === 'CLICKED' || newData.child('status').val() === 'FAILED') && newData.child('updatedAt').isNumber() && newData.child('commandId').isString()"
+        }
+      }
+    },
+    "currentBatch": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "readiness": {
+      "$batchId": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+          ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+          ".validate": "newData.hasChildren(['status', 'updatedAt']) && newData.child('status').isString() && (newData.child('status').val() === 'WAITING' || newData.child('status').val() === 'READY' || newData.child('status').val() === 'DONE') && newData.child('updatedAt').isNumber()"
+        }
+      }
+    }
+  }
+}
